@@ -95,14 +95,17 @@ error if the reply is not in this shape.
 
 ### n8n dependency (important)
 
-This repository contains **only the front end**. The AI part lives in an
-[n8n](https://n8n.io) workflow that is **not included here**. Without a running workflow the
-app opens and previews PDFs, but every question ends in an error message.
+The AI part lives in an [n8n](https://n8n.io) workflow. Its export is included in
+[`n8n/n8n-agentworkflow-final.json`](n8n/n8n-agentworkflow-final.json), with a walkthrough,
+import steps and security notes in [`n8n/README.md`](n8n/README.md). Without a running
+workflow the app opens and previews PDFs, but every question ends in an error message.
 
-To get real answers you need your own n8n workflow (n8n Cloud or self-hosted) that:
+To get real answers, import that workflow into your own n8n (n8n Cloud or self-hosted) and
+connect your own OpenAI credential, or build your own workflow that:
 
 1. **Starts with a Webhook node** set to `POST`, receiving `multipart/form-data` with the
-   binary file `file` and the text field `message`.
+   binary file `file` and the text field `message`. n8n stores the upload as a binary
+   property with the prefix set in the node (`data0` in the included workflow).
 2. **Reads the contract and answers from it only**, for example by extracting the PDF text
    and passing it to an AI model together with the question. How you retrieve and prompt is
    up to you.
@@ -131,6 +134,7 @@ The URL is the `WEBHOOK_URL` constant at the top of `app.js`.
 index.html   page structure (upload area + chat)
 styles.css   navy and orange design, responsive layout
 app.js       upload and preview, webhook request, rendering of answers
+n8n/         the n8n workflow export and notes on how it works
 ```
 
 ## Design
