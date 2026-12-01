@@ -34,13 +34,30 @@ Built as **Task 1 of the Lab, Cohort 11**.
   visible keyboard focus, respects "reduce motion"
 - **Zero setup**: plain HTML, CSS and JavaScript. No framework, no npm, no build step
 
-## Run it
+## Run it locally
 
-1. Download or clone this repository.
-2. Open `index.html` in a browser (Chrome, Edge or Firefox recommended).
+There is nothing to install. You only need a modern browser (Chrome, Edge or Firefox).
 
-That is all. Your PDF is previewed locally and only leaves your computer when you press
-**Send**.
+1. **Get the code**
+   ```bash
+   git clone https://github.com/weixelbaumer/contract-review-app.git
+   cd contract-review-app
+   ```
+   (Or use *Code → Download ZIP* on GitHub and unzip it.)
+2. **Open the app**: double-click `index.html`, or run `open index.html` on macOS.
+3. **Try it**: drop a PDF contract on the left, type a question on the right and press
+   **Send**.
+
+Optional: if you prefer to run it from a local web address instead of a file, start a tiny
+server in the project folder and open <http://localhost:8000>:
+
+```bash
+python3 -m http.server 8000
+```
+
+Your PDF is previewed locally in the browser and only leaves your computer when you press
+**Send**. The answers come from the n8n webhook (see *How it works*), so you need an internet
+connection and an active workflow for real replies.
 
 ## How it works
 
@@ -91,7 +108,12 @@ The URL is the `WEBHOOK_URL` constant at the top of `app.js`.
 index.html   page structure (upload area + chat)
 styles.css   navy and orange design, responsive layout
 app.js       upload and preview, webhook request, rendering of answers
+design/      design reference (not needed to run the app)
+  ENTSCHEIDUNG.md          comparison of the three design variants and the recommendation
+  entwuerfe/v1-variante-*  static mockups of variants A, B and C (open in a browser)
 ```
+
+Variant A was chosen and is what the app uses. The other two mockups are kept for reference.
 
 ## Design
 
