@@ -1,0 +1,6 @@
+# Local tool data (not part of the app)
+.swarm/
+.claude-flow/
+.claude/
+logs/
+.DS_Store
