@@ -93,6 +93,29 @@ Rules the app relies on:
 The app also copes with an array-wrapped response (a common n8n habit) and shows a friendly
 error if the reply is not in this shape.
 
+### n8n dependency (important)
+
+This repository contains **only the front end**. The AI part lives in an
+[n8n](https://n8n.io) workflow that is **not included here**. Without a running workflow the
+app opens and previews PDFs, but every question ends in an error message.
+
+To get real answers you need your own n8n workflow (n8n Cloud or self-hosted) that:
+
+1. **Starts with a Webhook node** set to `POST`, receiving `multipart/form-data` with the
+   binary file `file` and the text field `message`.
+2. **Reads the contract and answers from it only**, for example by extracting the PDF text
+   and passing it to an AI model together with the question. How you retrieve and prompt is
+   up to you.
+3. **Returns exactly one JSON object** in the shape above (`response`, `citation`,
+   `reasoning`), with no markdown, no code fences and no text around it. Use the webhook's
+   response option *Respond to Webhook* (or *When Last Node Finishes*) and send it as JSON.
+4. **Allows browser requests**: set **Options → Allowed Origins (CORS)** on the Webhook node
+   (for example `*` while testing), otherwise the browser blocks the reply.
+5. **Is reachable from the internet** and, for production use, **active**.
+
+What you need to change in this project afterwards is only one line: `WEBHOOK_URL` in
+`app.js`.
+
 ### Configuring the webhook
 
 The URL is the `WEBHOOK_URL` constant at the top of `app.js`.
@@ -108,12 +131,7 @@ The URL is the `WEBHOOK_URL` constant at the top of `app.js`.
 index.html   page structure (upload area + chat)
 styles.css   navy and orange design, responsive layout
 app.js       upload and preview, webhook request, rendering of answers
-design/      design reference (not needed to run the app)
-  ENTSCHEIDUNG.md          comparison of the three design variants and the recommendation
-  entwuerfe/v1-variante-*  static mockups of variants A, B and C (open in a browser)
 ```
-
-Variant A was chosen and is what the app uses. The other two mockups are kept for reference.
 
 ## Design
 
