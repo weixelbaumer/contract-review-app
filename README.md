@@ -62,16 +62,22 @@ connection and an active workflow for real replies.
 ## How it works
 
 ```
-Browser  ──(PDF + question, multipart/form-data)──▶  n8n webhook  ──▶  AI workflow
-Browser  ◀──────────── JSON answer ────────────────────────────────────────┘
+Browser ──(PDF once, field "data")──▶ ingestion webhook ──▶ chunk, embed, store
+Browser ──(question per turn)──────▶ chat webhook ──▶ agentic RAG workflow
+Browser ◀────────────── JSON answer ───────────────────────────┘
 ```
 
-When you press **Send**, the app posts two form fields to an [n8n](https://n8n.io) webhook:
+The app talks to two [n8n](https://n8n.io) webhooks:
 
-| Field     | Content                          |
-|-----------|----------------------------------|
-| `file`    | the uploaded contract (PDF)      |
-| `message` | the question you typed           |
+| Webhook   | When                         | Form field | Content                      |
+|-----------|------------------------------|------------|------------------------------|
+| Ingestion | right after a PDF is loaded  | `data`     | the uploaded contract (PDF, binary) |
+| Chat      | on every **Send**            | `message`  | the question you typed       |
+
+While the PDF is being indexed the app shows "Indexing contract…" and keeps the chat input
+disabled. If ingestion fails, the app shows an error and returns to the upload area so you
+can upload again. The vector store behind the workflow is one shared in-memory store that is
+rewritten on every upload, so there is no session or document id: one contract at a time.
 
 The workflow answers with exactly one JSON object:
 
@@ -103,8 +109,9 @@ workflow the app opens and previews PDFs, but every question ends in an error me
 To get real answers, import that workflow into your own n8n (n8n Cloud or self-hosted) and
 connect your own OpenAI credential, or build your own workflow that:
 
-1. **Starts with a Webhook node** set to `POST`, receiving `multipart/form-data` with the
-   binary file `file` and the text field `message`. n8n stores the upload as a binary
+1. **Starts with two Webhook nodes** set to `POST`: an ingestion webhook receiving
+   `multipart/form-data` with the binary file `data`, and a chat webhook receiving the text
+   field `message`. (The original single-webhook workflow in `n8n/` takes `file` + `message` in one call.) n8n stores the upload as a binary
    property with the prefix set in the node (`data0` in the included workflow).
 2. **Reads the contract and answers from it only**, for example by extracting the PDF text
    and passing it to an AI model together with the question. How you retrieve and prompt is
@@ -116,12 +123,13 @@ connect your own OpenAI credential, or build your own workflow that:
    (for example `*` while testing), otherwise the browser blocks the reply.
 5. **Is reachable from the internet** and, for production use, **active**.
 
-What you need to change in this project afterwards is only one line: `WEBHOOK_URL` in
-`app.js`.
+Afterwards, copy `config.example.js` to `config.js` and put your two webhook URLs in it.
+`config.js` is gitignored, so the URLs never reach the repository.
 
 ### Configuring the webhook
 
-The URL is the `WEBHOOK_URL` constant at the top of `app.js`.
+The URLs live in `config.js` (gitignored; template: `config.example.js`). Without it the app
+shows a "not configured" error on upload.
 
 - A `webhook-test/…` URL only works while the workflow is listening in the n8n editor.
   Switch to the production `webhook/…` URL once the workflow is active.
@@ -133,7 +141,8 @@ The URL is the `WEBHOOK_URL` constant at the top of `app.js`.
 ```
 index.html   page structure (upload area + chat)
 styles.css   navy and orange design, responsive layout
-app.js       upload and preview, webhook request, rendering of answers
+app.js       upload and preview, webhook requests, rendering of answers
+config.example.js  template for config.js (your webhook URLs, gitignored)
 n8n/         the n8n workflow export and notes on how it works
 ```
 

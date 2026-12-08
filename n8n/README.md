@@ -34,7 +34,7 @@ with `[]` and `""` when the answer is not in the document.
    The export contains no API key, only a reference to a credential called `Gateway credits`
    that exists in the original workspace.
 3. Copy the webhook URL from the **Webhook** node (Production URL once the workflow is
-   active) and set it as `WEBHOOK_URL` in `app.js`.
+   active) and set it as `WEBHOOK_URL` in `app.js`. (Note: the app on `feat/two-webhooks-ingest-chat` and later reads the two-webhook URLs from `config.js` instead, see `config.example.js`.)
 
 ## Security check before publishing
 

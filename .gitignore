@@ -5,3 +5,6 @@
 logs/
 .DS_Store
 design/
+
+# Local webhook URLs (copy config.example.js)
+config.js
