@@ -251,3 +251,6 @@ body {
     overflow-y: auto;
   }
 }
+
+.ingest-status { color: var(--muted); font-style: italic; margin: 0.25rem 0 0.5rem; }
+.ingest-status[hidden] { display: none; }

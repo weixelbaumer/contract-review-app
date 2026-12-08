@@ -1,8 +1,15 @@
 (function () {
   'use strict';
 
-  const WEBHOOK_URL =
-    'https://apfelbaum11.app.n8n.cloud/webhook-test/0a9ea939-2feb-4e6d-ac1c-5175cc3fba95';
+  // Two n8n webhooks, set in config.js (gitignored, copy config.example.js):
+  // ingestion takes the PDF once after upload, chat takes one message per turn.
+  const CONFIG = window.CONTRACT_REVIEW_CONFIG || {};
+  const INGEST_WEBHOOK_URL = CONFIG.ingestWebhookUrl || '';
+  const CHAT_WEBHOOK_URL = CONFIG.chatWebhookUrl || '';
+  const MISSING_CONFIG_MESSAGE =
+    'Webhook URLs are not configured. Copy config.example.js to config.js and fill them in.';
+  const INGEST_FAILED_MESSAGE =
+    'Indexing the contract failed. Please check your connection and upload the PDF again.';
   const NO_CONTRACT_MESSAGE = 'Please upload a PDF contract before asking a question.';
   const REQUEST_FAILED_MESSAGE =
     'Sorry, the request failed. Please check your connection and try again.';
@@ -13,6 +20,7 @@
   const viewer = document.getElementById('viewer');
   const pdfFrame = document.getElementById('pdf-frame');
   const fileName = document.getElementById('file-name');
+  const ingestStatus = document.getElementById('ingest-status');
   const clearBtn = document.getElementById('clear-btn');
 
   const chatForm = document.getElementById('chat-form');
@@ -23,6 +31,10 @@
 
   let currentUrl = null;
   let currentFile = null;
+  let isIndexing = false;
+  let isSending = false;
+  // Bumped on every upload/remove so a late ingestion reply for an old file is ignored.
+  let ingestRun = 0;
 
   /* ---------- Contract upload ---------- */
 
@@ -33,6 +45,39 @@
   function showError(text) {
     uploadError.textContent = text;
     uploadError.hidden = !text;
+  }
+
+  function updateChatEnabled() {
+    const disabled = isIndexing || isSending;
+    sendBtn.disabled = disabled;
+    chatInput.disabled = disabled;
+  }
+
+  function setIndexing(value) {
+    isIndexing = value;
+    ingestStatus.hidden = !value;
+    updateChatEnabled();
+  }
+
+  /** POST the PDF once to the ingestion webhook (binary form-data, field "data"). */
+  async function ingestContract(file) {
+    const run = ++ingestRun;
+    setIndexing(true);
+    try {
+      if (!INGEST_WEBHOOK_URL || !CHAT_WEBHOOK_URL) throw new Error(MISSING_CONFIG_MESSAGE);
+      const body = new FormData();
+      body.append('data', file, file.name);
+      const res = await fetch(INGEST_WEBHOOK_URL, { method: 'POST', body });
+      if (!res.ok) throw new Error('Ingestion webhook returned HTTP ' + res.status);
+      if (run !== ingestRun) return;
+      setIndexing(false);
+      chatInput.focus();
+    } catch (err) {
+      if (run !== ingestRun) return;
+      console.error('Ingestion request failed:', err);
+      clearFile();
+      showError(err.message === MISSING_CONFIG_MESSAGE ? MISSING_CONFIG_MESSAGE : INGEST_FAILED_MESSAGE);
+    }
   }
 
   function loadFile(file) {
@@ -50,9 +95,12 @@
     dropZone.hidden = true;
     viewer.hidden = false;
     clearBtn.hidden = false;
+    ingestContract(file);
   }
 
   function clearFile() {
+    ingestRun += 1;
+    setIndexing(false);
     if (currentUrl) URL.revokeObjectURL(currentUrl);
     currentUrl = null;
     currentFile = null;
@@ -163,20 +211,19 @@
     appendMessage(el);
   }
 
-  async function askWebhook(file, message) {
+  async function askWebhook(message) {
     const body = new FormData();
-    body.append('file', file, file.name);
     body.append('message', message);
 
-    const res = await fetch(WEBHOOK_URL, { method: 'POST', body });
+    const res = await fetch(CHAT_WEBHOOK_URL, { method: 'POST', body });
     if (!res.ok) throw new Error('Webhook returned HTTP ' + res.status);
     return normalizeReply(await res.json());
   }
 
-  function setSending(isSending) {
-    sendBtn.disabled = isSending;
-    chatInput.disabled = isSending;
-    if (!isSending) chatInput.focus();
+  function setSending(value) {
+    isSending = value;
+    updateChatEnabled();
+    if (!value && !isIndexing) chatInput.focus();
   }
 
   chatForm.addEventListener('submit', async (e) => {
@@ -195,7 +242,7 @@
     const pending = addMessage('assistant', 'Reviewing contract…', 'pending');
 
     try {
-      const reply = await askWebhook(currentFile, text);
+      const reply = await askWebhook(text);
       pending.remove();
       addAssistantReply(reply);
     } catch (err) {
