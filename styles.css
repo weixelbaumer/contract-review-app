@@ -1,24 +1,113 @@
-/* Design: navy + orange (variant A "Klar & ausgewogen").
-   Orange is reserved for the primary action (Send) and the citation highlight. */
+/* Contract Review: styles built on the project design system
+   (.claude/skills/premium-design-system, Section 5).
+   Layers: primitives -> semantic tokens -> components. Components use semantic tokens only.
+   Signature detail: a deep blue shell and the orange accent reserved for citations. */
+
+/* ---------- 1. Primitive palette (source of truth, never used by components) ---------- */
 :root {
-  --navy: #0f2a4a;
-  --navy-2: #1b3a63;
-  --orange: #f28c28;
-  --orange-hover: #e07b16;
-  --orange-ink: #9a4700;      /* orange that is safe for small text (>= 4.5:1 on white) */
-  --orange-tint: #fff1e0;
-  --bg: #f3f5f9;
-  --panel: #ffffff;
-  --border: #d8dee8;
-  --text: #14213a;
-  --muted: #4f5d75;
-  --bubble: #edf1f7;
-  --error: #b3261e;
-  --error-tint: #fdecea;
-  --error-border: #e8b4af;
-  --error-text: #5c1410;
+  --blue-900: #082A5E; --blue-800: #0A367B; --blue-700: #0D469E; --blue-600: #0044AE;
+  --blue-500: #115ACB; --blue-400: #89B7FF; --blue-300: #6196EA; --blue-200: #92B7F0;
+  --blue-100: #B6CFF5; --blue-50: #E7EFFC;
+
+  --grey-900: #070A0E; --grey-800: #151719; --grey-700: #25272B; --grey-600: #2C2F32;
+  --grey-500: #4A4C4F; --grey-400: #5E6062; --grey-300: #8F9193; --grey-200: #C1C2C3;
+  --grey-100: #DADADB; --grey-50: #F0F0F1; --grey-25: #FAFAFA;
+
+  --green-900: #084406; --green-700: #0D720A; --green-500: #13A10E;
+  --green-200: #92D490; --green-50: #E7F6E7;
+
+  --red-900: #581618; --red-700: #942528; --red-500: #D13438;
+  --red-200: #EAA2A3; --red-50: #FAEBEB;
+
+  --yellow-800: #B36800; --yellow-500: #FFAA33; --yellow-200: #FFE3BD; --yellow-50: #FFF9F0;
+
+  --orange-800: #B33300; --orange-700: #D63D00; --orange-500: #FF4405;
+  --orange-200: #FFD3C2; --orange-50: #FFF4F0;
+
+  --white: #FFFFFF;
 }
 
+/* ---------- 2. Semantic tokens ---------- */
+:root {
+  /* Surfaces */
+  --bg-app: var(--grey-25);
+  --bg-surface: var(--white);
+  --bg-sunken: var(--grey-50);
+  --bg-shell: var(--blue-900);
+
+  /* Text */
+  --text-primary: var(--grey-900);
+  --text-secondary: var(--grey-500);
+  --text-tertiary: var(--grey-400);
+  --text-disabled: var(--grey-300);
+  --text-inverse: var(--white);
+
+  /* Borders */
+  --border-subtle: var(--grey-100);
+  --border-default: var(--grey-200);
+  --border-strong: var(--grey-300);
+  --border-focus: var(--blue-500);
+  --ring-focus: rgba(17, 90, 203, 0.2); /* blue-500 at 20% */
+
+  /* Brand / interactive */
+  --brand: var(--blue-500);
+  --brand-hover: var(--blue-600);
+  --brand-active: var(--blue-700);
+  --brand-subtle: var(--blue-50);
+  --brand-border: var(--blue-200);
+  --brand-mark: var(--blue-400); /* brand mark on the dark shell */
+
+  /* Status */
+  --success-bg: var(--green-50);  --success-border: var(--green-200);  --success-text: var(--green-700);
+  --danger-bg: var(--red-50);     --danger-border: var(--red-200);     --danger-text: var(--red-700);
+  --warning-bg: var(--yellow-50); --warning-border: var(--yellow-200); --warning-text: var(--yellow-800);
+  --info-bg: var(--blue-50);      --info-border: var(--blue-200);      --info-text: var(--blue-700);
+
+  /* Accent: used only for citations */
+  --accent: var(--orange-500);
+  --accent-subtle: var(--orange-50);
+  --accent-text: var(--orange-800); /* >= 4.5:1 on white and on --bg-sunken */
+
+  /* Typography */
+  --font-sans: "Inter", "Inter Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --text-page-title: 600 20px/28px var(--font-sans);
+  --text-section-title: 600 16px/24px var(--font-sans);
+  --text-body: 400 14px/22px var(--font-sans);
+  --text-body-strong: 500 14px/22px var(--font-sans);
+  --text-label: 500 13px/20px var(--font-sans);
+  --text-small: 400 13px/20px var(--font-sans);
+  --text-caption: 400 12px/18px var(--font-sans);
+  --text-overline: 600 11px/16px var(--font-sans);
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
+  --space-5: 20px; --space-6: 24px;  --space-8: 32px;  --space-10: 40px;
+  --space-12: 48px; --space-16: 64px;
+
+  /* Radius */
+  --radius-sm: 4px;  /* badges, chips, citations */
+  --radius-md: 6px;  /* buttons, inputs */
+  --radius-lg: 8px;  /* cards, panes, messages, drop zone */
+  --radius-xl: 12px; /* composer, overlays */
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(7, 10, 14, 0.06);
+  --shadow-sm: 0 1px 3px rgba(7, 10, 14, 0.08), 0 1px 2px rgba(7, 10, 14, 0.04);
+  --shadow-md: 0 4px 12px rgba(7, 10, 14, 0.08);
+
+  /* Motion */
+  --duration-fast: 100ms;
+  --ease-out: ease-out;
+
+  /* Control sizes */
+  --control-height: 36px;
+  --touch-target: 44px;
+  --shell-height: 56px;
+  --pane-header-height: 48px;
+}
+
+/* ---------- 3. Base ---------- */
 * { box-sizing: border-box; }
 
 html, body { height: 100%; margin: 0; }
@@ -26,40 +115,44 @@ html, body { height: 100%; margin: 0; }
 body {
   display: flex;
   flex-direction: column;
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font: var(--text-body);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
 }
 
-:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 
+[hidden] { display: none !important; }
+
+/* ---------- 4. Shell header ---------- */
 .app-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 0 24px;
-  background: var(--navy);
-  color: #fff;
-  border-bottom: 3px solid var(--orange);
+  gap: var(--space-3);
+  min-height: var(--shell-height);
+  padding: 0 var(--space-6);
+  background: var(--bg-shell);
+  color: var(--text-inverse);
 }
 .app-header::before {
   content: "";
-  width: 10px;
-  height: 22px;
-  border-radius: 3px;
-  background: var(--orange);
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--brand-mark);
 }
-.app-header h1 { margin: 0; font-size: 1.1rem; font-weight: 650; }
+.app-header h1 { margin: 0; font: var(--text-page-title); }
 
+/* ---------- 5. Layout and panes ---------- */
 .layout {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  padding: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
 }
 
 .panel {
@@ -67,9 +160,9 @@ body {
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -77,55 +170,70 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 52px;
-  padding: 6px 16px;
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-2);
+  min-height: var(--pane-header-height);
+  padding: var(--space-1) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
 }
-.panel-header h2 { margin: 0; font-size: 0.95rem; font-weight: 650; color: var(--navy); }
+.panel-header h2 { margin: 0; font: var(--text-section-title); color: var(--text-primary); }
 
+/* Ghost destructive button (Remove) */
 .link-btn {
-  min-height: 44px;
-  padding: 0 8px;
-  background: none;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  background: transparent;
   border: none;
-  color: var(--navy);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  border-radius: var(--radius-md);
+  color: var(--danger-text);
+  font: var(--text-label);
   cursor: pointer;
 }
-.link-btn:hover { color: var(--navy-2); }
+.link-btn:hover { background: var(--bg-sunken); }
+.link-btn:active { background: var(--grey-100); }
 
-/* Contract panel */
+/* ---------- 6. Contract pane: upload ---------- */
 .drop-zone {
   flex: 1;
-  margin: 16px;
+  margin: var(--space-4);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 24px;
+  gap: var(--space-1);
+  padding: var(--space-6);
   text-align: center;
-  border: 2px dashed #aab6ca;
-  border-radius: 12px;
-  color: var(--muted);
+  background: var(--bg-sunken);
+  border: 1.5px dashed var(--border-default);
+  border-radius: var(--radius-lg);
+  color: var(--text-secondary);
   cursor: pointer;
 }
-.drop-zone:hover,
-.drop-zone:focus-visible,
+.drop-zone:hover { border-color: var(--border-strong); }
 .drop-zone.dragover {
-  border-color: var(--orange);
-  background: var(--orange-tint);
+  border-color: var(--brand);
+  background: var(--brand-subtle);
 }
-.drop-icon { margin-bottom: 8px; color: var(--navy); }
-.drop-title { margin: 0; font-size: 1.05rem; font-weight: 650; color: var(--text); }
-.drop-sub { margin: 0; font-size: 0.875rem; }
+.drop-icon {
+  width: var(--space-6);
+  height: var(--space-6);
+  margin-bottom: var(--space-2);
+  color: var(--brand);
+}
+.drop-title { margin: 0; font: var(--text-body-strong); color: var(--text-primary); }
+.drop-sub { margin: 0; font: var(--text-caption); color: var(--text-secondary); }
 
-.error { margin: 0 16px 12px; color: var(--error); font-size: 0.875rem; }
+/* Upload error banner */
+.error {
+  margin: 0 var(--space-4) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-lg);
+  color: var(--danger-text);
+  font: var(--text-body);
+}
 
+/* ---------- 7. Contract pane: viewer ---------- */
 .viewer {
   flex: 1;
   min-height: 0;
@@ -134,123 +242,177 @@ body {
 }
 .file-name {
   margin: 0;
-  padding: 8px 16px;
-  font-size: 0.85rem;
-  color: var(--muted);
+  padding: var(--space-2) var(--space-4);
+  font: var(--text-body-strong);
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
 }
-.viewer iframe { flex: 1; width: 100%; border: 0; background: #e4e9f1; }
+.ingest-status {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--info-bg);
+  border-bottom: 1px solid var(--info-border);
+  color: var(--info-text);
+  font: var(--text-caption);
+}
+.viewer iframe { flex: 1; width: 100%; border: 0; background: var(--bg-sunken); }
 
-[hidden] { display: none !important; }
-
-/* Chat panel */
+/* ---------- 8. Chat pane: thread ---------- */
 .messages {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px;
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .message {
-  max-width: 88%;
-  padding: 10px 14px;
-  border-radius: 14px;
+  max-width: min(88%, 720px);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  font: var(--text-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .message.user {
   align-self: flex-end;
-  background: var(--navy);
-  color: #fff;
-  border-bottom-right-radius: 4px;
+  background: var(--brand-subtle);
+  border: 1px solid var(--brand-border);
+  color: var(--text-primary);
+  border-bottom-right-radius: var(--radius-sm);
 }
 .message.assistant {
   align-self: flex-start;
-  background: var(--bubble);
-  border-bottom-left-radius: 4px;
+  background: var(--bg-sunken);
+  color: var(--text-primary);
+  border-bottom-left-radius: var(--radius-sm);
 }
-.message.pending { color: var(--muted); font-style: italic; }
+.message.pending { color: var(--text-secondary); font-style: italic; }
 .message.error-message {
-  background: var(--error-tint);
-  border: 1px solid var(--error-border);
-  color: var(--error-text);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
 }
 
-.reply-section { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
-.reply-label {
-  margin-bottom: 4px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--orange-ink);
+.reply-section {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-default);
 }
-.citations { margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.reply-label {
+  margin-bottom: var(--space-1);
+  font: var(--text-overline);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Citations: the accent's only use */
+.citations { margin: 0; padding: 0; list-style: none; }
 .citations li {
-  margin-bottom: 6px;
-  padding: 8px 10px;
-  background: var(--orange-tint);
-  border-left: 4px solid var(--orange);
-  border-radius: 6px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--accent-subtle);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font: var(--text-small);
+  color: var(--text-primary);
 }
 .citations li:last-child { margin-bottom: 0; }
-.reasoning { margin: 0; font-size: 0.875rem; }
+.reply-section:has(.citations) .reply-label { color: var(--accent-text); }
 
+.reasoning { margin: 0; font: var(--text-small); color: var(--text-secondary); }
+
+/* ---------- 9. Chat pane: composer ---------- */
 .chat-form {
   display: flex;
-  gap: 8px;
-  padding: 12px;
-  border-top: 1px solid var(--border);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
 }
 .chat-form input {
   flex: 1;
   min-width: 0;
-  min-height: 44px;
-  padding: 0 14px;
-  font: inherit;
-  color: var(--text);
-  background: #fff;
-  border: 1px solid #9aa7bd;
-  border-radius: 8px;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  font: var(--text-body);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
 }
-.chat-form input::placeholder { color: #5b677c; }
+.chat-form input::placeholder { color: var(--text-tertiary); }
+.chat-form input:hover { border-color: var(--border-strong); }
+.chat-form input:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--ring-focus);
+}
+
 .chat-form button {
-  min-height: 44px;
-  padding: 0 20px;
-  font: inherit;
-  font-weight: 700;
-  color: var(--navy);
-  background: var(--orange);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  font: var(--text-label);
+  color: var(--text-inverse);
+  background: var(--brand);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
 }
-.chat-form button:hover { background: var(--orange-hover); }
-.chat-form button:disabled,
-.chat-form input:disabled { opacity: 0.55; cursor: not-allowed; }
+.chat-form button:hover { background: var(--brand-hover); }
+.chat-form button:active { background: var(--brand-active); transform: translateY(0.5px); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .chat-form button,
-  .link-btn,
-  .drop-zone { transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+.chat-form button:disabled,
+.chat-form input:disabled {
+  background: var(--bg-sunken);
+  color: var(--text-disabled);
+  border-color: var(--border-subtle);
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
-@media (max-width: 800px) {
-  .app-header { padding: 0 16px; }
-  .layout {
-    grid-template-columns: 1fr;
-    grid-auto-rows: minmax(420px, 1fr);
-    gap: 12px;
-    padding: 12px;
-    overflow-y: auto;
+/* ---------- 10. Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .chat-form button,
+  .chat-form input,
+  .link-btn,
+  .drop-zone {
+    transition: background-color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
   }
 }
 
-.ingest-status { color: var(--muted); font-style: italic; margin: 0.25rem 0 0.5rem; }
-.ingest-status[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 11. Responsive ---------- */
+@media (max-width: 1279px) {
+  .layout { gap: var(--space-3); padding: var(--space-3); }
+}
+
+@media (max-width: 767px) {
+  .app-header { padding: 0 var(--space-4); }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(420px, 1fr);
+    overflow-y: auto;
+  }
+  /* Touch targets and no iOS zoom-on-focus */
+  .link-btn,
+  .chat-form input,
+  .chat-form button { min-height: var(--touch-target); }
+  .chat-form input { font-size: 16px; }
+}
