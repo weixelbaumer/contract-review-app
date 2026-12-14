@@ -33,6 +33,7 @@
   --bg-app: var(--grey-25);
   --bg-surface: var(--white);
   --bg-sunken: var(--grey-50);
+  --bg-pressed: var(--grey-100); /* pressed state of ghost buttons */
   --bg-shell: var(--blue-900);
 
   /* Text */
@@ -104,7 +105,7 @@
   --control-height: 36px;
   --touch-target: 44px;
   --shell-height: 56px;
-  --pane-header-height: 48px;
+  --strip-height: 64px;
 }
 
 /* ---------- 3. Base ---------- */
@@ -132,27 +133,30 @@ body {
   align-items: center;
   gap: var(--space-3);
   min-height: var(--shell-height);
-  padding: 0 var(--space-6);
+  padding: 0 var(--space-4);
   background: var(--bg-shell);
   color: var(--text-inverse);
 }
-.app-header::before {
-  content: "";
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-md);
-  background: var(--brand-mark);
+.brand-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  color: var(--bg-shell);
 }
 .app-header h1 { margin: 0; font: var(--text-page-title); }
 
 /* ---------- 5. Layout and panes ---------- */
+/* Two full-height panes split by one 1px rule: document dominant, assistant bounded. */
 .layout {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-4);
-  padding: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 29vw, 440px);
+  background: var(--bg-surface);
 }
 
 .panel {
@@ -161,24 +165,75 @@ body {
   min-height: 0;
   min-width: 0;
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
   overflow: hidden;
 }
+.panel + .panel { border-left: 1px solid var(--border-subtle); }
 
-.panel-header {
+/* Pane header strip: tile or avatar, two text lines, trailing control */
+.pane-strip {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: var(--pane-header-height);
-  padding: var(--space-1) var(--space-4);
+  gap: var(--space-3);
+  min-height: var(--strip-height);
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
 }
-.panel-header h2 { margin: 0; font: var(--text-section-title); color: var(--text-primary); }
+.strip-tile,
+.strip-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.strip-tile {
+  width: var(--space-10);
+  height: var(--space-10);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--brand);
+}
+.strip-avatar {
+  width: var(--space-8);
+  height: var(--space-8);
+  background: var(--bg-shell);
+  border-radius: 50%;
+  color: var(--text-inverse);
+}
+.strip-text { flex: 1; min-width: 0; }
+.strip-text h2,
+.strip-text p {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strip-text h2 { font: var(--text-body-strong); color: var(--text-primary); }
+.strip-text p { font: var(--text-caption); color: var(--text-secondary); }
+
+/* Two honest states, driven by whether a contract is loaded (the viewer is visible) */
+.state-ready { display: none; }
+body:has(#viewer:not([hidden])) .state-empty { display: none; }
+body:has(#viewer:not([hidden])) .state-ready { display: inline; }
+
+.badge {
+  flex: none;
+  padding: 2px var(--space-2);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font: var(--text-caption);
+  font-weight: 500;
+}
+body:has(#viewer:not([hidden])) .badge {
+  background: var(--info-bg);
+  border-color: var(--info-border);
+  color: var(--info-text);
+}
 
 /* Ghost destructive button (Remove) */
 .link-btn {
+  flex: none;
   min-height: var(--control-height);
   padding: 0 var(--space-3);
   background: transparent;
@@ -189,18 +244,37 @@ body {
   cursor: pointer;
 }
 .link-btn:hover { background: var(--bg-sunken); }
-.link-btn:active { background: var(--grey-100); }
+.link-btn:active { background: var(--bg-pressed); }
 
-/* ---------- 6. Contract pane: upload ---------- */
-.drop-zone {
+/* ---------- 6. Contract pane: empty state and upload ---------- */
+.empty-state {
   flex: 1;
-  margin: var(--space-4);
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-6);
+}
+.empty-state > * { width: 100%; max-width: 560px; }
+/* Auto margins center the block but never clip it when the pane is short */
+.empty-state > :first-child { margin-top: auto; }
+.empty-state > :last-child { margin-bottom: auto; }
+body:has(#viewer:not([hidden])) .empty-state { display: none; }
+
+.intro { text-align: center; }
+.intro h3 { margin: 0 0 var(--space-2); font: var(--text-page-title); color: var(--text-primary); }
+.intro p { margin: 0; font: var(--text-body); color: var(--text-secondary); }
+
+.drop-zone {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  padding: var(--space-6);
+  min-height: 280px;
+  padding: var(--space-8) var(--space-6);
   text-align: center;
   background: var(--bg-sunken);
   border: 1.5px dashed var(--border-default);
@@ -213,18 +287,68 @@ body {
   border-color: var(--brand);
   background: var(--brand-subtle);
 }
-.drop-icon {
-  width: var(--space-6);
-  height: var(--space-6);
+.drop-badge {
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
   margin-bottom: var(--space-2);
+  background: var(--brand-subtle);
+  border-radius: 50%;
   color: var(--brand);
 }
-.drop-title { margin: 0; font: var(--text-body-strong); color: var(--text-primary); }
-.drop-sub { margin: 0; font: var(--text-caption); color: var(--text-secondary); }
+.drop-title { margin: 0; font: var(--text-section-title); color: var(--text-primary); }
+.drop-sub { margin: 0; font: var(--text-body); color: var(--text-secondary); }
+/* Looks like a button; the whole drop zone is the real control (one tab stop) */
+.drop-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  margin-top: var(--space-3);
+  padding: 0 var(--space-4);
+  background: var(--brand);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  color: var(--text-inverse);
+  font: var(--text-label);
+}
+.drop-zone:hover .drop-cta { background: var(--brand-hover); }
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  counter-reset: step;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--text-body);
+  color: var(--text-primary);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  background: var(--brand-subtle);
+  border-radius: 50%;
+  color: var(--brand);
+  font: var(--text-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 
 /* Upload error banner */
 .error {
-  margin: 0 var(--space-4) var(--space-4);
+  margin: var(--space-4) var(--space-4) 0;
   padding: var(--space-2) var(--space-3);
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
@@ -299,6 +423,32 @@ body {
   color: var(--danger-text);
 }
 
+/* Onboarding message: a centered empty state while it is the only message, gone after the first turn */
+.message.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  text-align: center;
+}
+.message.welcome:only-child { align-self: center; margin: auto 0; }
+.message.welcome:not(:only-child) { display: none; }
+.welcome-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  margin-bottom: var(--space-2);
+  background: var(--bg-sunken);
+  border-radius: 50%;
+  color: var(--text-secondary);
+}
+.welcome-title { font: var(--text-section-title); color: var(--text-primary); }
+.welcome-text { max-width: 320px; font: var(--text-body); color: var(--text-secondary); }
+
 .reply-section {
   margin-top: var(--space-3);
   padding-top: var(--space-2);
@@ -329,30 +479,37 @@ body {
 .reasoning { margin: 0; font: var(--text-small); color: var(--text-secondary); }
 
 /* ---------- 9. Chat pane: composer ---------- */
+.composer-dock {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
 .chat-form {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3);
-  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-2);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+}
+.chat-form:hover { border-color: var(--border-strong); }
+.chat-form:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--ring-focus);
 }
 .chat-form input {
   flex: 1;
   min-width: 0;
   min-height: var(--control-height);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   font: var(--text-body);
   color: var(--text-primary);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  background: transparent;
+  border: none;
 }
 .chat-form input::placeholder { color: var(--text-tertiary); }
-.chat-form input:hover { border-color: var(--border-strong); }
-.chat-form input:focus-visible {
-  outline: none;
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 2px var(--ring-focus);
-}
+.chat-form input:focus-visible { outline: none; }
 
 .chat-form button {
   min-height: var(--control-height);
@@ -372,16 +529,19 @@ body {
 .chat-form input:disabled {
   background: var(--bg-sunken);
   color: var(--text-disabled);
-  border-color: var(--border-subtle);
   box-shadow: none;
   cursor: not-allowed;
 }
+.chat-form input:disabled { background: transparent; }
+
+.composer-hint { margin: var(--space-2) 0 0; font: var(--text-caption); color: var(--text-secondary); }
 
 /* ---------- 10. Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  .chat-form,
   .chat-form button,
-  .chat-form input,
   .link-btn,
+  .drop-cta,
   .drop-zone {
     transition: background-color var(--duration-fast) var(--ease-out),
                 border-color var(--duration-fast) var(--ease-out),
@@ -399,17 +559,20 @@ body {
 }
 
 /* ---------- 11. Responsive ---------- */
-@media (max-width: 1279px) {
-  .layout { gap: var(--space-3); padding: var(--space-3); }
-}
-
 @media (max-width: 767px) {
-  .app-header { padding: 0 var(--space-4); }
+  /* Stacked panes scroll with the page instead of each getting a clipped inner scroller */
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: minmax(420px, 1fr);
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
   }
+  .panel { flex: none; overflow: visible; }
+  .contract-panel { min-height: 560px; }
+  .chat-panel { height: 560px; overflow: hidden; }
+  .empty-state { overflow: visible; }
+  .viewer { min-height: 480px; }
+  .panel + .panel { border-left: none; border-top: 1px solid var(--border-subtle); }
+  .intro h3 { font: var(--text-section-title); }
   /* Touch targets and no iOS zoom-on-focus */
   .link-btn,
   .chat-form input,
