@@ -1,13 +1,12 @@
 (function () {
   'use strict';
 
-  // Feedback form (frontend only). Kept separate from app.js so the contract review
-  // integration stays untouched.
-  //
-  // TEMPORARY: mockSubmitFeedback stands in for the real backend (Supabase comes next).
-  // To test the error state, open the app with ?mockFeedback=error.
+  // Feedback form. Kept separate from app.js so the contract review integration stays untouched.
+  // Saves to Supabase through the shared client (supabase-client.js). The public anon key is safe
+  // in the browser only because Row Level Security limits it to INSERT on this table (see
+  // supabase/schema.sql).
 
-  const MOCK_DELAY_MS = 900;
+  const FEEDBACK_TABLE = 'feedback';
   const COMMENT_REQUIRED = 'Please write your feedback.';
   const RATING_REQUIRED = 'Please choose a rating from 1 to 5.';
   const EMAIL_INVALID = 'Please enter a valid email address, or leave it empty.';
@@ -39,16 +38,18 @@
 
   let isSubmitting = false;
 
-  /* ---------- Mock backend (replace with the real call later) ---------- */
+  /* ---------- Supabase ---------- */
 
-  function mockSubmitFeedback(payload) {
-    const shouldFail = new URLSearchParams(window.location.search).get('mockFeedback') === 'error';
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        if (shouldFail) reject(new Error('Mock feedback submit failed'));
-        else resolve({ ok: true, received: payload });
-      }, MOCK_DELAY_MS);
-    });
+  /** Insert one row into the feedback table. Empty optional fields are stored as null. */
+  async function submitFeedback(payload) {
+    const row = {
+      rating: payload.rating,
+      feedback: payload.comment,
+      name: payload.name || null,
+      email: payload.email || null,
+    };
+    const { error } = await window.ContractReviewSupabase.getClient().from(FEEDBACK_TABLE).insert(row);
+    if (error) throw new Error('Supabase error: ' + error.message);
   }
 
   /* ---------- Validation ---------- */
@@ -63,7 +64,7 @@
     const comment = commentInput.value.trim();
     const email = emailInput.value.trim();
     return {
-      rating: rating === null ? RATING_REQUIRED : '',
+      rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? '' : RATING_REQUIRED,
       comment: comment === '' ? COMMENT_REQUIRED : '',
       email: email !== '' && !EMAIL_PATTERN.test(email) ? EMAIL_INVALID : '',
     };
@@ -153,7 +154,7 @@
 
     setSubmitting(true);
     try {
-      await mockSubmitFeedback(payload);
+      await submitFeedback(payload);
       setSubmitting(false);
       showSuccess();
     } catch (err) {

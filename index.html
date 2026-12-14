@@ -18,6 +18,15 @@
       </svg>
     </span>
     <h1>Contract Review</h1>
+    <div class="header-actions">
+    <button id="history-btn" class="header-btn" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2"/>
+      </svg>
+      Chat history
+    </button>
     <button id="feedback-btn" class="header-btn" type="button" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -25,6 +34,7 @@
       </svg>
       Feedback
     </button>
+    </div>
   </header>
 
   <main class="layout">
@@ -182,8 +192,34 @@
     </div>
   </dialog>
 
+  <dialog id="history-dialog" class="dialog dialog--wide" aria-labelledby="history-title">
+    <div class="dialog-head">
+      <button id="history-back" class="icon-btn" type="button" aria-label="Back to all chats" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7"/>
+        </svg>
+      </button>
+      <h2 id="history-title" class="dialog-title">Chat history</h2>
+      <button id="history-close" class="icon-btn" type="button" aria-label="Close chat history">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div id="history-body" class="history-body" aria-live="polite"></div>
+  </dialog>
+
   <script src="config.js"></script>
+  <!-- Official Supabase client, pinned version with integrity hash -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+          integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+          crossorigin="anonymous"></script>
+  <script src="supabase-client.js"></script>
+  <script src="chat-store.js"></script>
   <script src="app.js"></script>
+  <script src="history.js"></script>
   <script src="feedback.js"></script>
 </body>
 </html>

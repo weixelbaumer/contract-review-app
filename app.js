@@ -31,6 +31,8 @@
 
   let currentUrl = null;
   let currentFile = null;
+  // Display name of the open contract (file name without extension); keys the saved chat history.
+  let currentContractName = '';
   let isIndexing = false;
   let isSending = false;
   // Bumped on every upload/remove so a late ingestion reply for an old file is ignored.
@@ -65,10 +67,13 @@
     setIndexing(true);
     try {
       if (!INGEST_WEBHOOK_URL || !CHAT_WEBHOOK_URL) throw new Error(MISSING_CONFIG_MESSAGE);
+      // Load earlier messages while the PDF is indexed; the chat stays disabled until both finish.
+      const history = restoreHistory(currentContractName, run);
       const body = new FormData();
       body.append('data', file, file.name);
       const res = await fetch(INGEST_WEBHOOK_URL, { method: 'POST', body });
       if (!res.ok) throw new Error('Ingestion webhook returned HTTP ' + res.status);
+      await history;
       if (run !== ingestRun) return;
       setIndexing(false);
       chatInput.focus();
@@ -89,6 +94,8 @@
     showError('');
     if (currentUrl) URL.revokeObjectURL(currentUrl);
     currentFile = file;
+    currentContractName = window.ChatStore.contractNameFromFile(file.name);
+    resetThread();
     currentUrl = URL.createObjectURL(file);
     pdfFrame.src = currentUrl;
     fileName.textContent = file.name;
@@ -104,6 +111,7 @@
     if (currentUrl) URL.revokeObjectURL(currentUrl);
     currentUrl = null;
     currentFile = null;
+    currentContractName = '';
     pdfFrame.removeAttribute('src');
     fileInput.value = '';
     viewer.hidden = true;
@@ -148,11 +156,15 @@
     return el;
   }
 
-  function addMessage(role, text, extraClass) {
+  function buildMessage(role, text, extraClass) {
     const el = document.createElement('div');
     el.className = 'message ' + role + (extraClass ? ' ' + extraClass : '');
     el.textContent = text;
-    return appendMessage(el);
+    return el;
+  }
+
+  function addMessage(role, text, extraClass) {
+    return appendMessage(buildMessage(role, text, extraClass));
   }
 
   /**
@@ -182,7 +194,8 @@
     parent.appendChild(wrap);
   }
 
-  function addAssistantReply(reply) {
+  /** Build an assistant message element (answer, citations, reasoning). Used by the live chat and by history. */
+  function buildAssistantReply(reply) {
     const el = document.createElement('div');
     el.className = 'message assistant';
 
@@ -208,7 +221,59 @@
       addSection(el, 'Reasoning', p);
     }
 
-    appendMessage(el);
+    return el;
+  }
+
+  function addAssistantReply(reply) {
+    appendMessage(buildAssistantReply(reply));
+  }
+
+  // Message builders shared with history.js so saved chats look identical to a live chat.
+  window.ContractReviewUI = Object.freeze({
+    buildUserMessage: (text) => buildMessage('user', text),
+    buildAssistantReply,
+  });
+
+  /* ---------- Saved chats (Supabase) ---------- */
+
+  /** Remove every message except the onboarding one (a new contract starts a new thread). */
+  function resetThread() {
+    messages.querySelectorAll('.message:not(.welcome)').forEach((el) => el.remove());
+  }
+
+  /**
+   * Show the earlier conversation of the contract that was just opened. Never throws: if history
+   * cannot be loaded the chat simply starts empty (the History panel is where errors are shown).
+   */
+  async function restoreHistory(contractName, run) {
+    try {
+      const rows = await window.ChatStore.loadConversation(contractName);
+      if (run !== ingestRun || rows.length === 0) return;
+      const fragment = document.createDocumentFragment();
+      rows.forEach((row) => {
+        fragment.appendChild(buildMessage('user', row.question));
+        fragment.appendChild(buildAssistantReply(row));
+      });
+      messages.appendChild(fragment);
+      messages.scrollTop = messages.scrollHeight;
+    } catch (err) {
+      console.warn('Could not load earlier messages:', err);
+    }
+  }
+
+  /** Save one exchange in the background. Failures are logged only: the chat must never notice. */
+  function saveExchange(contractName, question, reply) {
+    Promise.resolve()
+      .then(() =>
+        window.ChatStore.saveMessage({
+          contractName,
+          question,
+          response: reply.response,
+          citation: reply.citation,
+          reasoning: reply.reasoning,
+        })
+      )
+      .catch((err) => console.warn('Could not save chat message:', err));
   }
 
   async function askWebhook(message) {
@@ -236,6 +301,7 @@
       return;
     }
 
+    const contractName = currentContractName;
     addMessage('user', text);
     chatInput.value = '';
     setSending(true);
@@ -245,6 +311,7 @@
       const reply = await askWebhook(text);
       pending.remove();
       addAssistantReply(reply);
+      saveExchange(contractName, text, reply);
     } catch (err) {
       console.error('Webhook request failed:', err);
       pending.remove();

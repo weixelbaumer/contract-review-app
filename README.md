@@ -136,12 +136,44 @@ shows a "not configured" error on upload.
 - If you open `index.html` straight from disk, set **Allowed Origins (CORS)** on the n8n
   Webhook node (for example `*`), otherwise the browser blocks the reply.
 
+## Feedback form (Supabase)
+
+The **Feedback** button in the header opens a form (rating 1-5, comment, optional name and
+email). It saves to a Supabase table with the official `supabase-js` client, loaded from a CDN in
+`index.html` (pinned version, so there is no npm and no build step).
+
+1. In your Supabase project open **SQL Editor**, paste `supabase/schema.sql` and run it. This
+   creates the `feedback` and `chat_messages` tables (plus a small history summary function) and
+   limits the browser key with Row Level Security: `feedback` is **insert only**; `chat_messages`
+   is **insert and select only**. Nothing can be updated or deleted from the browser.
+2. In **Project Settings → API** copy the project URL and the public **anon/publishable** key into
+   `config.js` as `supabaseUrl` and `supabaseAnonKey` (template: `config.example.js`).
+3. Read the submitted feedback in the dashboard under **Table Editor → feedback**.
+
+Never put the `service_role` key into `config.js`. Anything in the browser is public. Without
+the two values the form shows its error message instead of sending.
+
+## Chat history (Supabase)
+
+Every question and answer (with citations and reasoning) is saved to `chat_messages`, keyed by the
+contract name (file name without extension, or "Untitled contract"). Saving happens in the
+background: if it fails, the chat keeps working and the error is only logged to the console.
+
+- **Chat history** (header button) lists contracts by latest activity with their question count.
+  Click one to read its full conversation.
+- Uploading a contract with the same name again restores its earlier messages in the chat.
+
 ## Project structure
 
 ```
 index.html   page structure (upload area + chat)
 styles.css   navy and orange design, responsive layout
 app.js       upload and preview, webhook requests, rendering of answers
+feedback.js  feedback form: validation, states, insert into Supabase
+supabase-client.js  shared Supabase client (URL and anon key from config.js)
+chat-store.js  save, list and load chat messages
+history.js   Chat history panel
+supabase/    schema.sql: tables, Row Level Security, history function
 config.example.js  template for config.js (your webhook URLs, gitignored)
 n8n/         the n8n workflow export and notes on how it works
 ```
