@@ -18,6 +18,13 @@
       </svg>
     </span>
     <h1>Contract Review</h1>
+    <button id="feedback-btn" class="header-btn" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.7A8 8 0 1 1 21 12z"/>
+      </svg>
+      Feedback
+    </button>
   </header>
 
   <main class="layout">
@@ -105,7 +112,78 @@
     </section>
   </main>
 
+  <dialog id="feedback-dialog" class="dialog" aria-labelledby="feedback-title">
+    <div class="dialog-head">
+      <h2 id="feedback-title">Send feedback</h2>
+      <button id="feedback-close" class="icon-btn" type="button" aria-label="Close feedback form">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="feedback-form" class="feedback-form" novalidate>
+      <p id="feedback-intro" class="dialog-intro">Tell us how the Contract Review is working for you.</p>
+
+      <p id="feedback-error" class="banner banner--danger" role="alert" hidden>
+        Something went wrong and your feedback was not sent. Please try again.
+      </p>
+
+      <fieldset class="field" id="rating-field" aria-describedby="rating-hint rating-error">
+        <legend class="field-label">Rating <span class="field-tag">Required</span></legend>
+        <div class="rating-options">
+          <label class="rating-option"><input type="radio" name="rating" value="1"><span>1</span></label>
+          <label class="rating-option"><input type="radio" name="rating" value="2"><span>2</span></label>
+          <label class="rating-option"><input type="radio" name="rating" value="3"><span>3</span></label>
+          <label class="rating-option"><input type="radio" name="rating" value="4"><span>4</span></label>
+          <label class="rating-option"><input type="radio" name="rating" value="5"><span>5</span></label>
+        </div>
+        <p id="rating-hint" class="field-hint rating-hint"><span>1 = Poor</span><span>5 = Excellent</span></p>
+        <p id="rating-error" class="field-error" hidden></p>
+      </fieldset>
+
+      <div class="field">
+        <label class="field-label" for="feedback-comment">Feedback <span class="field-tag">Required</span></label>
+        <textarea id="feedback-comment" name="comment" rows="4" maxlength="1000"
+                  aria-describedby="comment-error" placeholder="What worked well, and what could be better?"></textarea>
+        <p id="comment-error" class="field-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="feedback-name">Name <span class="field-tag">Optional</span></label>
+        <input id="feedback-name" name="name" type="text" autocomplete="name" maxlength="100">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="feedback-email">Email <span class="field-tag">Optional</span></label>
+        <input id="feedback-email" name="email" type="email" autocomplete="email" maxlength="254"
+               aria-describedby="email-error">
+        <p id="email-error" class="field-error" hidden></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="feedback-cancel" class="btn btn--secondary" type="button">Cancel</button>
+        <button id="feedback-submit" class="btn btn--primary" type="submit">
+          <span class="spinner" aria-hidden="true" hidden></span>
+          <span class="btn-label">Send feedback</span>
+        </button>
+      </div>
+    </form>
+
+    <div id="feedback-success" class="feedback-success" role="status" tabindex="-1" hidden>
+      <span class="success-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </span>
+      <h3>Thank you for your feedback</h3>
+      <p>We read every response and use it to improve the Contract Review.</p>
+      <button id="feedback-done" class="btn btn--primary" type="button">Done</button>
+    </div>
+  </dialog>
+
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="feedback.js"></script>
 </body>
 </html>
