@@ -657,7 +657,8 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
   border-color: var(--border-focus);
   box-shadow: 0 0 0 2px var(--ring-focus);
 }
-.feedback-form [aria-invalid="true"] { border-color: var(--danger-text); }
+.feedback-form input[aria-invalid="true"],
+.feedback-form textarea[aria-invalid="true"] { border-color: var(--danger-text); }
 .feedback-form input:disabled,
 .feedback-form textarea:disabled {
   background: var(--bg-sunken);
@@ -775,7 +776,6 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
 /* ---------- 10b. Chat history dialog ---------- */
 .dialog--wide { width: min(720px, calc(100vw - var(--space-8))); }
 .dialog-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.dialog-head .icon-btn[hidden] { display: none; }
 .history-body { padding: var(--space-4) var(--space-6) var(--space-6); }
 
 .history-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
