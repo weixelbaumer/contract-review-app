@@ -302,6 +302,8 @@
     }
 
     const contractName = currentContractName;
+    // ingestRun changes whenever a contract is opened or removed: a reply for an old contract is not shown.
+    const run = ingestRun;
     addMessage('user', text);
     chatInput.value = '';
     setSending(true);
@@ -310,12 +312,12 @@
     try {
       const reply = await askWebhook(text);
       pending.remove();
-      addAssistantReply(reply);
-      saveExchange(contractName, text, reply);
+      if (run === ingestRun) addAssistantReply(reply);
+      saveExchange(contractName, text, reply); // still saved under the contract it was asked about
     } catch (err) {
       console.error('Webhook request failed:', err);
       pending.remove();
-      addMessage('assistant', REQUEST_FAILED_MESSAGE, 'error-message');
+      if (run === ingestRun) addMessage('assistant', REQUEST_FAILED_MESSAGE, 'error-message');
     } finally {
       setSending(false);
     }

@@ -39,6 +39,12 @@
     backBtn.hidden = !showBack;
   }
 
+  /** Replacing the body or hiding the Back button can drop keyboard focus; keep it inside the dialog. */
+  function keepFocusInside(fallback) {
+    const active = document.activeElement;
+    if (!dialog.contains(active) || active.hidden) fallback.focus();
+  }
+
   /* ---------- States ---------- */
 
   function renderLoading() {
@@ -89,6 +95,7 @@
     const id = ++requestId;
     setHeader('Chat history', false);
     renderLoading();
+    keepFocusInside(closeBtn);
     try {
       const contracts = await window.ChatStore.listContracts();
       if (id !== requestId) return;
@@ -112,6 +119,7 @@
     const id = ++requestId;
     setHeader(contractName, true);
     renderLoading();
+    keepFocusInside(backBtn);
     try {
       const rows = await window.ChatStore.loadConversation(contractName);
       if (id !== requestId) return;
