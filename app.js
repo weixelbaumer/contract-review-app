@@ -3,7 +3,7 @@
 
   // Two n8n webhooks, set in config.js (gitignored, copy config.example.js):
   // ingestion takes the PDF once after upload, chat takes one message per turn.
-  const CONFIG = window.CONTRACT_REVIEW_CONFIG || {};
+  const CONFIG = window.APP_CONFIG || {};
   const INGEST_WEBHOOK_URL = CONFIG.ingestWebhookUrl || '';
   const CHAT_WEBHOOK_URL = CONFIG.chatWebhookUrl || '';
   const MISSING_CONFIG_MESSAGE =

@@ -6,7 +6,7 @@
   // is safe in the browser only because Row Level Security limits it (see supabase/schema.sql).
   // Never put the service_role key here.
 
-  const CONFIG = window.CONTRACT_REVIEW_CONFIG || {};
+  const CONFIG = window.APP_CONFIG || {};
   const SUPABASE_URL = CONFIG.supabaseUrl || '';
   const SUPABASE_ANON_KEY = CONFIG.supabaseAnonKey || '';
   const MISSING_CONFIG_MESSAGE =
