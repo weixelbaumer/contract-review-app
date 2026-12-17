@@ -538,7 +538,21 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
 }
 .chat-form input:disabled { background: transparent; }
 
-.composer-hint { margin: var(--space-2) 0 0; font: var(--text-caption); color: var(--text-secondary); }
+.composer-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); }
+.composer-hint { margin: 0; font: var(--text-caption); color: var(--text-secondary); }
+.text-btn {
+  flex: none;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--brand);
+  font: var(--text-label);
+  cursor: pointer;
+}
+.text-btn:hover { background: var(--brand-subtle); }
+.text-btn:active { background: var(--bg-pressed); }
 
 
 /* ---------- 10. Feedback: header button and dialog ---------- */
@@ -813,6 +827,12 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
 }
 @keyframes pulse { 50% { opacity: 0.5; } }
 
+/* ---------- 10c. Download responses dialog ---------- */
+.download-body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-6) var(--space-6); }
+.download-status { margin: 0; font: var(--text-body); color: var(--text-secondary); }
+.download-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.download-error:empty { display: none; }
+
 /* ---------- 11. Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .chat-form,
@@ -855,6 +875,7 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
   .intro h3 { font: var(--text-section-title); }
   /* Touch targets and no iOS zoom-on-focus */
   .link-btn,
+  .text-btn,
   .chat-form input,
   .chat-form button { min-height: var(--touch-target); }
   .chat-form input { font-size: 16px; }
@@ -870,5 +891,6 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
   .feedback-form textarea { min-height: 96px; }
   .dialog-head { padding: var(--space-3) var(--space-4); }
   .history-body { padding: var(--space-3) var(--space-4) var(--space-4); }
+  .download-body { padding: var(--space-3) var(--space-4) var(--space-4); }
   .feedback-form { padding: var(--space-4); }
 }

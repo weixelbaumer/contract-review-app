@@ -10,6 +10,7 @@
   const MAX_NAME_LENGTH = 200; // matches the check constraint on contract_name
   const MAX_CONTRACTS = 100;
   const MAX_MESSAGES_PER_CONTRACT = 200;
+  const MAX_EXPORT_ROWS = 1000; // Supabase returns at most 1000 rows per request
 
   function db() {
     return window.ContractReviewSupabase.getClient();
@@ -80,10 +81,42 @@
     }));
   }
 
+  /** How many saved responses exist in total (all contracts). */
+  async function countMessages() {
+    const { count, error } = await db().from(TABLE).select('id', { count: 'exact', head: true });
+    if (error) throw new Error('Supabase error: ' + error.message);
+    return count || 0;
+  }
+
+  /**
+   * The most recent responses for export, oldest first. Only the exported fields are requested:
+   * no id and no created_at.
+   * @param {number} limit
+   * @returns {Promise<Array<{question: string, response: string, citation: string[], reasoning: string}>>}
+   */
+  async function loadRecentForExport(limit) {
+    const rows = Math.min(Math.max(Math.floor(limit), 1), MAX_EXPORT_ROWS);
+    const { data, error } = await db()
+      .from(TABLE)
+      .select('question, response, citation, reasoning')
+      .order('created_at', { ascending: false })
+      .limit(rows);
+    if (error) throw new Error('Supabase error: ' + error.message);
+    // Newest-first query picks the latest N; flip to the order they were asked.
+    return (data || []).reverse().map((row) => ({
+      question: row.question,
+      response: row.response,
+      citation: Array.isArray(row.citation) ? row.citation : [],
+      reasoning: row.reasoning || '',
+    }));
+  }
+
   window.ChatStore = Object.freeze({
     contractNameFromFile,
     saveMessage,
     listContracts,
     loadConversation,
+    countMessages,
+    loadRecentForExport,
   });
 })();
