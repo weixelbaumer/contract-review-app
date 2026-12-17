@@ -2,9 +2,10 @@
   'use strict';
 
   // "Download Responses": exports the most recent saved chats from Supabase (chat_messages) as
-  // config.json, oldest first, without id or created_at. Used as the evaluation dataset in Lab 3.3.
+  // config.jsonl (one JSON object per line, Azure AI Foundry Single Turn format), oldest first,
+  // without id or created_at. Used as the evaluation dataset in Lab 3.3.
 
-  const FILE_NAME = 'config.json';
+  const FILE_NAME = 'config.jsonl';
   const PRESETS = [5, 10, 20];
   const LOAD_FAILED_MESSAGE = 'We could not load your saved responses. Please check your connection and try again.';
   const DOWNLOAD_FAILED_MESSAGE = 'The download failed and no file was created. Please try again.';
@@ -92,8 +93,20 @@
     }
   }
 
+  // Foundry "Single Turn" row, same keys and order as data-sample.jsonl. ground_truth is not stored
+  // in the app, so it is left empty here and filled in later from the lab CSV.
+  function toFoundryRow(row) {
+    return {
+      query: row.question,
+      ground_truth: '',
+      response: row.response,
+      context: row.citation.join('\n\n'),
+    };
+  }
+
   function saveAsFile(rows) {
-    const blob = new Blob([JSON.stringify(rows, null, 2) + '\n'], { type: 'application/json' });
+    const jsonl = rows.map((row) => JSON.stringify(toFoundryRow(row))).join('\n') + '\n';
+    const blob = new Blob([jsonl], { type: 'application/x-ndjson' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
