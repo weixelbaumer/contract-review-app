@@ -117,7 +117,10 @@
                  aria-label="Message">
           <button type="submit">Send</button>
         </form>
-        <p class="composer-hint">Press Enter to send. AI-generated: verify against the contract.</p>
+        <div class="composer-meta">
+          <p class="composer-hint">Press Enter to send. AI-generated: verify against the contract.</p>
+          <button id="download-btn" class="text-btn" type="button" aria-haspopup="dialog">Download Responses</button>
+        </div>
       </div>
     </section>
   </main>
@@ -211,6 +214,19 @@
     <div id="history-body" class="history-body" aria-live="polite"></div>
   </dialog>
 
+  <dialog id="download-dialog" class="dialog" aria-labelledby="download-title">
+    <div class="dialog-head">
+      <h2 id="download-title" class="dialog-title">Download responses</h2>
+      <button id="download-close" class="icon-btn" type="button" aria-label="Close download dialog">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div id="download-body" class="download-body" aria-live="polite"></div>
+  </dialog>
+
   <script src="config.js"></script>
   <!-- Official Supabase client, pinned version with integrity hash -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
@@ -220,6 +236,7 @@
   <script src="chat-store.js"></script>
   <script src="app.js"></script>
   <script src="history.js"></script>
+  <script src="download.js"></script>
   <script src="feedback.js"></script>
 </body>
 </html>
