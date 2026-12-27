@@ -173,14 +173,20 @@
     if (!isFoundry && currentFile) ingestContract(currentFile);
   }
 
-  if (!window.FoundryAgent.isConfigured) {
-    const option = agentSelect.querySelector('option[value="foundry"]');
+  function markNotConfigured(agent) {
+    const option = agentSelect.querySelector('option[value="' + agent + '"]');
     option.disabled = true;
-    option.textContent = 'Foundry Agent (not configured)';
+    option.textContent = AGENT_LABELS[agent] + ' (not configured)';
   }
-  agentSelect.value = 'n8n'; // browsers may restore an old choice on reload
+
+  const isN8nConfigured = Boolean(INGEST_WEBHOOK_URL && CHAT_WEBHOOK_URL);
+  const isFoundryConfigured = window.FoundryAgent.isConfigured;
+  if (!isFoundryConfigured) markNotConfigured('foundry');
+  // Without n8n on this computer, start with the agent that works. n8n stays the default otherwise.
+  if (!isN8nConfigured && isFoundryConfigured) markNotConfigured('n8n');
+  agentSelect.value = !isN8nConfigured && isFoundryConfigured ? 'foundry' : 'n8n';
   agentSelect.addEventListener('change', onAgentChange);
-  updateChatEnabled();
+  onAgentChange();
 
   /* ---------- Chat ---------- */
 
