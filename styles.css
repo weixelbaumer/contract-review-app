@@ -50,6 +50,7 @@
   --border-subtle: var(--grey-100);
   --border-default: var(--grey-200);
   --border-strong: var(--grey-300);
+  --border-hover: var(--grey-400);
   --border-focus: var(--blue-500);
   --ring-focus: rgba(17, 90, 203, 0.2); /* blue-500 at 20% */
 
@@ -407,7 +408,7 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
   min-height: var(--control-height);
   padding: 0 var(--space-2);
   background: var(--bg-surface);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font: var(--text-body);
@@ -608,11 +609,11 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
   gap: var(--space-2);
   padding: var(--space-2);
   background: var(--bg-surface);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-xs);
 }
-.chat-form:hover { border-color: var(--border-strong); }
+.chat-form:hover { border-color: var(--border-hover); }
 .chat-form:focus-within {
   border-color: var(--border-focus);
   box-shadow: 0 0 0 2px var(--ring-focus);
@@ -646,11 +647,11 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
 
 .chat-form button:disabled,
 .chat-form input:disabled {
-  background: var(--bg-sunken);
   color: var(--text-disabled);
   box-shadow: none;
   cursor: not-allowed;
 }
+.chat-form button:disabled { background: var(--bg-sunken); }
 .chat-form input:disabled { background: transparent; }
 
 .agent-row { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); font: var(--text-label); color: var(--text-secondary); }
@@ -775,14 +776,14 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
   font: var(--text-body);
   color: var(--text-primary);
   background: var(--bg-surface);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
 }
 .feedback-form textarea { min-height: 96px; resize: vertical; }
 .feedback-form input::placeholder,
 .feedback-form textarea::placeholder { color: var(--text-tertiary); }
 .feedback-form input:hover,
-.feedback-form textarea:hover { border-color: var(--border-strong); }
+.feedback-form textarea:hover { border-color: var(--border-hover); }
 .feedback-form input:focus-visible,
 .feedback-form textarea:focus-visible {
   outline: none;
@@ -854,7 +855,8 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
 .btn--secondary { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary); }
 .btn--secondary:hover { background: var(--bg-sunken); }
 .btn--secondary:active { background: var(--bg-pressed); }
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled="true"] {
   background: var(--bg-sunken);
   border-color: var(--border-subtle);
   color: var(--text-disabled);
@@ -963,6 +965,7 @@ body:has(#viewer:not([hidden])) .empty-state { display: none; }
   border-bottom: 1px solid var(--border-subtle);
 }
 body:has(#viewer:not([hidden])) .tab-bar { display: flex; }
+.tab-list { display: flex; gap: var(--space-1); }
 .tab {
   min-height: var(--touch-target);
   padding: 0 var(--space-2);
@@ -1015,8 +1018,6 @@ body:has(#viewer:not([hidden])) .tab-bar { display: flex; }
 .tool-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .tool-row .btn { padding: 0 var(--space-3); }
 .tooltip-wrap { display: inline-flex; }
-.tooltip-wrap:has(:disabled) { cursor: not-allowed; }
-.tooltip-wrap .btn:disabled { pointer-events: none; }
 .analysis-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4); background: var(--bg-app); }
 
 .text-input {
@@ -1024,15 +1025,15 @@ body:has(#viewer:not([hidden])) .tab-bar { display: flex; }
   min-height: var(--control-height);
   padding: 0 var(--space-3);
   background: var(--bg-surface);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font: var(--text-body);
 }
 .text-input::placeholder { color: var(--text-tertiary); }
-.text-input:hover { border-color: var(--border-strong); }
+.text-input:hover { border-color: var(--border-hover); }
 .text-input:focus-visible { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 2px var(--ring-focus); }
-.text-input:disabled { background: var(--bg-sunken); color: var(--text-secondary); opacity: 1; cursor: not-allowed; }
+.text-input:disabled { border-color: var(--border-subtle); background: var(--bg-sunken); color: var(--text-secondary); opacity: 1; cursor: not-allowed; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -1113,7 +1114,7 @@ body:has(#viewer:not([hidden])) .tab-bar { display: flex; }
   width: 100%;
   padding: var(--space-2) var(--space-3);
   background: var(--bg-surface);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font: var(--text-body);
@@ -1235,6 +1236,7 @@ body:has(#viewer:not([hidden])) .tab-bar { display: flex; }
   .text-input { min-height: var(--touch-target); }
   .page-form input,
   .text-input,
+  .agent-row .text-input,
   .inline-edit textarea { font-size: 16px; }
   .page-chip,
   .filter-chip { border-radius: 22px; }
@@ -1253,15 +1255,13 @@ body:has(#viewer:not([hidden])) .tab-bar { display: flex; }
   .chat-form button { min-height: var(--touch-target); }
   .chat-form input { font-size: 16px; }
   .header-btn,
-  .icon-btn,
   .btn,
   .history-item,
   .rating-option span { min-height: var(--touch-target); }
   .icon-btn { width: var(--touch-target); height: var(--touch-target); }
   .feedback-form input[type="text"],
-  .feedback-form input[type="email"],
-  .feedback-form textarea { min-height: var(--touch-target); font-size: 16px; }
-  .feedback-form textarea { min-height: 96px; }
+  .feedback-form input[type="email"] { min-height: var(--touch-target); font-size: 16px; }
+  .feedback-form textarea { min-height: 96px; font-size: 16px; }
   .dialog-head { padding: var(--space-3) var(--space-4); }
   .history-body { padding: var(--space-3) var(--space-4) var(--space-4); }
   .download-body { padding: var(--space-3) var(--space-4) var(--space-4); }

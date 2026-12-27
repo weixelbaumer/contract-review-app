@@ -120,5 +120,6 @@
     loadConversation,
     countMessages,
     loadRecentForExport,
+    MAX_EXPORT_ROWS,
   });
 })();

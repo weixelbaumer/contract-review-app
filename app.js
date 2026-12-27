@@ -121,6 +121,7 @@
     setIndexing(false);
     currentFile = null;
     currentContractName = '';
+    resetThread();
     fileInput.value = '';
     viewer.hidden = true;
     clearBtn.hidden = true;

@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net blob:; base-uri 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contract Review</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="app-header">
@@ -104,7 +105,7 @@
           <span class="toolbar-gap"></span>
           <div class="toolbar-group">
           <button id="zoom-out" class="icon-btn" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-          <button id="zoom-level" class="zoom-level" type="button" title="Fit to width" aria-label="Zoom level, press to fit to width">100%</button>
+          <button id="zoom-level" class="zoom-level" type="button" title="Fit to width">100%</button>
           <button id="zoom-in" class="icon-btn" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
           <button id="pdf-search-toggle" class="icon-btn" type="button" aria-label="Search in the PDF" title="Search in the PDF" aria-expanded="false" aria-controls="pdf-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16l4.5 4.5M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z"/></svg></button>
           </div>
@@ -139,10 +140,12 @@
         <span class="badge"><span class="state-empty">No contract</span><span class="state-ready">Contract loaded</span></span>
       </div>
 
-      <div id="tab-bar" class="tab-bar" role="tablist" aria-label="Contract views">
-        <button id="tab-chat" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-chat">Chat</button>
-        <button id="tab-terms" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-terms" tabindex="-1">Key Legal Terms</button>
-        <button id="tab-risks" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-risks" tabindex="-1">Risk Analysis</button>
+      <div id="tab-bar" class="tab-bar">
+        <div class="tab-list" role="tablist" aria-label="Contract views">
+          <button id="tab-chat" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-chat">Chat</button>
+          <button id="tab-terms" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-terms" tabindex="-1">Key Legal Terms</button>
+          <button id="tab-risks" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-risks" tabindex="-1">Risk Analysis</button>
+        </div>
         <span id="sample-label" class="sample-label" hidden>Sample analysis</span>
       </div>
 
@@ -180,7 +183,7 @@
           <div class="analysis-tools">
             <div class="tool-row">
               <button id="export-excel-btn" class="btn btn--secondary" type="button" title="Downloads a CSV file that opens in Excel">Export As Excel</button>
-              <span class="tooltip-wrap"><button id="export-airtable-btn" class="btn btn--secondary" type="button" disabled aria-describedby="airtable-hint">Export To Airtable</button></span>
+              <span class="tooltip-wrap"><button id="export-airtable-btn" class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="airtable-hint">Export To Airtable</button></span>
               <span id="airtable-hint" class="visually-hidden"></span>
               <button id="manage-terms-btn" class="btn btn--secondary" type="button" aria-haspopup="dialog">Manage Key Terms</button>
               <button id="summary-btn" class="btn btn--secondary" type="button" aria-expanded="false" aria-controls="terms-summary">Generate Summary</button>
@@ -399,15 +402,15 @@
           integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
           crossorigin="anonymous"></script>
   <script src="supabase-client.js"></script>
-  <script src="chat-store.js?v=2"></script>
+  <script src="chat-store.js?v=3"></script>
   <script src="foundry.js?v=2"></script>
   <script src="text-match.js?v=1"></script>
-  <script src="pdf-viewer.js?v=2"></script>
+  <script src="pdf-viewer.js?v=3"></script>
   <script src="analysis-data.js?v=1"></script>
-  <script src="analysis.js?v=2"></script>
-  <script src="app.js?v=4"></script>
+  <script src="analysis.js?v=3"></script>
+  <script src="app.js?v=5"></script>
   <script src="history.js"></script>
-  <script src="download.js"></script>
+  <script src="download.js?v=2"></script>
   <script src="feedback.js"></script>
 </body>
 </html>

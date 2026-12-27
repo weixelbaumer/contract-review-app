@@ -59,8 +59,9 @@
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', 'Number of responses to download');
 
+    const max = window.ChatStore.MAX_EXPORT_ROWS;
     const options = PRESETS.map((n) => ({ label: 'Last ' + n, count: n, disabled: n > total }))
-      .concat([{ label: 'All', count: total, disabled: false }]);
+      .concat([{ label: total > max ? 'Latest ' + max : 'All', count: Math.min(total, max), disabled: false }]);
     options.forEach((option) => {
       const btn = el('button', 'btn btn--secondary', option.label);
       btn.type = 'button';
@@ -134,7 +135,9 @@
     dialog.showModal();
     load(); // count again on every open so new chats are included
   });
-  closeBtn.addEventListener('click', () => dialog.close());
+  closeBtn.addEventListener('click', () => {
+    if (!isDownloading) dialog.close();
+  });
   dialog.addEventListener('close', () => { loadId += 1; });
   // Esc must not close the dialog mid-download.
   dialog.addEventListener('cancel', (event) => {

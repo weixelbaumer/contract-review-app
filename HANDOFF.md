@@ -1,7 +1,12 @@
 # Handoff
 
-## State (2026-12-27, branch `feat/lab-4-2-2`, not committed)
+## State (2026-12-27)
 
+- Lab 4.2.2 is merged into `main` (PR #12).
+- Branch `fix/review-findings`: 12 findings from the HTML/CSS/JS review fixed. Tests pass and a
+  browser check with external services blocked passed. Not tested: live agents, Supabase writes,
+  Airtable export, PDF fallback viewer, the fast-scroll blank-page fix.
+- The page has a CSP: a script from a new host must be added to the meta tag in `index.html`.
 - Lab 4.2.2, Step 2: pdf.js viewer with highlights, Key Legal Terms and Risk Analysis tabs, wizard,
   reasoning drawer. The analysis content is still sample data.
 - Lab 4.2.2, Step 4: "Answer with" selector, Foundry call, Trace, Export To Airtable, `agent` saved

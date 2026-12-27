@@ -261,6 +261,7 @@
     entry.task = null;
     entry.renderedZoom = 0;
     entry.rendering = null;
+    entry.run = (entry.run || 0) + 1;
     entry.textDivs = [];
     entry.el.replaceChildren();
   }
@@ -277,11 +278,12 @@
     if (entry.renderedZoom === zoom && entry.rendering) return entry.rendering;
     if (entry.task) entry.task.cancel();
     entry.renderedZoom = zoom;
-    entry.rendering = drawPage(entry, zoom);
+    entry.run = (entry.run || 0) + 1;
+    entry.rendering = drawPage(entry, zoom, entry.run);
     return entry.rendering;
   }
 
-  async function drawPage(entry, atZoom) {
+  async function drawPage(entry, atZoom, run) {
     const viewport = entry.page.getViewport({ scale: atZoom * CSS_UNITS });
     const canvas = document.createElement('canvas');
     const pixels = viewport.width * viewport.height;
@@ -299,13 +301,13 @@
     });
 
     const content = await getContent(entry);
-    if (entry.renderedZoom !== atZoom) return;
+    if (entry.run !== run || entry.renderedZoom !== atZoom) return;
     const layer = document.createElement('div');
     layer.className = 'textLayer';
     layer.style.setProperty('--scale-factor', String(viewport.scale));
     const textDivs = [];
     await window.pdfjsLib.renderTextLayer({ textContentSource: content, container: layer, viewport, textDivs }).promise;
-    if (entry.renderedZoom !== atZoom) return;
+    if (entry.run !== run || entry.renderedZoom !== atZoom) return;
     entry.textDivs = textDivs;
     entry.el.replaceChildren(canvas, layer);
     paintHighlights(entry);

@@ -334,7 +334,8 @@
 
   function updateExportButton() {
     const { isConfigured } = window.FoundryAgent;
-    exportBtn.disabled = isExporting || !isConfigured;
+    // aria-disabled keeps the button focusable, so keyboard users can reach the reason.
+    exportBtn.setAttribute('aria-disabled', String(isExporting || !isConfigured));
     exportBtn.setAttribute('aria-busy', String(isExporting));
     exportBtn.textContent = isExporting ? 'Exporting…' : 'Export To Airtable';
     const hint = isConfigured ? '' : 'Add your Azure key to foundry-config.js first';
@@ -349,7 +350,7 @@
   }
 
   async function exportToAirtable() {
-    if (isExporting) return; // one click must never save twice
+    if (isExporting || !window.FoundryAgent.isConfigured) return; // one click must never save twice
     const exportedFile = fileName;
     const id = contractId;
     isExporting = true;
