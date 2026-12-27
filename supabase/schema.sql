@@ -39,6 +39,10 @@ create table if not exists public.chat_messages (
   reasoning     text check (reasoning is null or char_length(reasoning) <= 50000)
 );
 
+-- Which agent answered. Added in Lab 4.2.2; rows saved before that came from n8n.
+alter table public.chat_messages
+  add column if not exists agent text not null default 'n8n' check (agent in ('n8n', 'foundry'));
+
 -- History lookups: all rows of one contract in chronological order.
 create index if not exists chat_messages_contract_created_idx
   on public.chat_messages (contract_name, created_at);

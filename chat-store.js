@@ -28,7 +28,7 @@
 
   /**
    * Insert one question/answer pair. Empty citation or reasoning is stored as null.
-   * @param {{contractName: string, question: string, response: string, citation: string[], reasoning: string}} entry
+   * @param {{contractName: string, question: string, response: string, citation: string[], reasoning: string, agent: 'n8n' | 'foundry'}} entry
    */
   async function saveMessage(entry) {
     const reasoning = (entry.reasoning || '').trim();
@@ -38,6 +38,7 @@
       response: entry.response,
       citation: entry.citation && entry.citation.length > 0 ? entry.citation : null,
       reasoning: reasoning === '' ? null : entry.reasoning,
+      agent: entry.agent,
     };
     const { error } = await db().from(TABLE).insert(row);
     if (error) throw new Error('Supabase error: ' + error.message);
@@ -60,12 +61,12 @@
   /**
    * The latest messages of one contract, oldest first (only the columns the UI renders).
    * @param {string} contractName
-   * @returns {Promise<Array<{id: string, question: string, response: string, citation: string[], reasoning: string, createdAt: string}>>}
+   * @returns {Promise<Array<{id: string, question: string, response: string, citation: string[], reasoning: string, agent: string, createdAt: string}>>}
    */
   async function loadConversation(contractName) {
     const { data, error } = await db()
       .from(TABLE)
-      .select('id, question, response, citation, reasoning, created_at')
+      .select('id, question, response, citation, reasoning, agent, created_at')
       .eq('contract_name', contractName)
       .order('created_at', { ascending: false })
       .limit(MAX_MESSAGES_PER_CONTRACT);
@@ -77,6 +78,7 @@
       response: row.response,
       citation: Array.isArray(row.citation) ? row.citation : [],
       reasoning: row.reasoning || '',
+      agent: row.agent,
       createdAt: row.created_at,
     }));
   }

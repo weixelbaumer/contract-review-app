@@ -10,3 +10,5 @@ design/
 .env
 .env.*
 config.js
+# Azure key for the Foundry agent (copy foundry-config.example.js to foundry-config.js)
+foundry-config.js
