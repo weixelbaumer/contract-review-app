@@ -24,6 +24,12 @@ Built as **Task 1 of the Lab, Cohort 11**.
 ## Features
 
 - **PDF upload** by drag and drop or file picker, with instant preview in the browser
+- **PDF tools**: page jumps, zoom, text search and yellow clause highlights (pdf.js)
+- **Two agents**: choose with "Answer with" who replies, the n8n workflow or a Microsoft Foundry
+  agent. Foundry answers show a **Trace** (status, latency, tokens, IDs)
+- **Export To Airtable**: the Foundry agent saves the five contract details with its own Airtable tool
+- **Key Legal Terms and Risk Analysis tabs**: a two-step "Review Contract" wizard fills them.
+  They show **sample data** for now, clearly labelled "Sample analysis"
 - **Two-column layout**: contract on the left, chat on the right, both always visible
 - **Grounded answers**: every reply comes with a `response`, supporting `citation` passages
   (with section number or page) and a short `reasoning`
@@ -75,8 +81,8 @@ The app talks to two [n8n](https://n8n.io) webhooks:
 | Chat      | on every **Send**            | `message`  | the question you typed       |
 
 While the PDF is being indexed the app shows "Indexing contract…" and keeps the chat input
-disabled. If ingestion fails, the app shows an error and returns to the upload area so you
-can upload again. The vector store behind the workflow is one shared in-memory store that is
+disabled for the n8n Agent. If ingestion fails, the app shows an error and keeps the PDF open, so the
+Foundry Agent can still be used. The vector store behind the workflow is one shared in-memory store that is
 rewritten on every upload, so there is no session or document id: one contract at a time.
 
 The workflow answers with exactly one JSON object:
@@ -136,6 +142,18 @@ shows a "not configured" error on upload.
 - If you open `index.html` straight from disk, set **Allowed Origins (CORS)** on the n8n
   Webhook node (for example `*`), otherwise the browser blocks the reply.
 
+## Foundry agent (optional)
+
+Copy `foundry-config.example.js` to `foundry-config.js` (gitignored) and fill in the API key and the
+agent endpoint. The browser sends the question and the text of the open PDF straight to the agent, so
+Foundry works without n8n. Without this file only the n8n Agent can be chosen.
+
+The key is readable by anyone who can open the page with your `foundry-config.js`: use it on your own
+computer only and never host the app with it.
+
+Existing Supabase projects: run `supabase/schema.sql` again first. It adds the `agent` column that
+the app needs to save and load chats.
+
 ## Feedback form (Supabase)
 
 The **Feedback** button in the header opens a form (rating 1-5, comment, optional name and
@@ -168,13 +186,20 @@ background: if it fails, the chat keeps working and the error is only logged to 
 ```
 index.html   page structure (upload area + chat)
 styles.css   navy and orange design, responsive layout
-app.js       upload and preview, webhook requests, rendering of answers
+app.js       upload, webhook requests, rendering of answers
+foundry.js   calls the Foundry agent and reads its answers
+pdf-viewer.js  PDF view with pdf.js: pages, zoom, search, clause highlights
+text-match.js  finds a clause in the text of a PDF page
+analysis.js  Key Legal Terms and Risk Analysis tabs, wizard, reasoning drawer
+analysis-data.js  sample analysis; getAnalysis() is the one function to swap for a real agent
+tests/       node --test tests/*.test.mjs (Node only, nothing to install)
 feedback.js  feedback form: validation, states, insert into Supabase
 supabase-client.js  shared Supabase client (URL and anon key from config.js)
 chat-store.js  save, list and load chat messages
 history.js   Chat history panel
 supabase/    schema.sql: tables, Row Level Security, history function
 config.example.js  template for config.js (your webhook URLs, gitignored)
+foundry-config.example.js  template for foundry-config.js (Azure key, gitignored)
 n8n/         the n8n workflow export and notes on how it works
 ```
 
@@ -188,13 +213,12 @@ something. On screens narrower than 800 px the two panels stack.
 
 - The webhook URL is visible in the page source, so anyone who has the page can call it.
   Add authentication or rate limiting on the n8n side before sharing it widely.
-- The PDF preview uses the browser's built-in viewer. It looks slightly different in each
-  browser, and Safari can be inconsistent inside an iframe.
+- The PDF is shown with pdf.js, loaded from a CDN. If that is blocked, the browser's built-in
+  viewer is used instead, without highlighting. Scanned PDFs have no text to highlight.
 - Answer quality depends on the n8n workflow behind the webhook, not on this front end.
 
 ## Ideas for next steps
 
-- Highlight the cited clause directly in the PDF
 - Suggested questions after upload ("Who can terminate?", "What are the payment terms?")
 - Mobile layout with a Contract | Chat switch
 - Keep conversation history and let users export it

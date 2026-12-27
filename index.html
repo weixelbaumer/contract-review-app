@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contract Review</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <header class="app-header">
@@ -19,6 +19,10 @@
     </span>
     <h1>Contract Review</h1>
     <div class="header-actions">
+    <button id="replace-btn" class="header-btn" type="button" hidden>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></svg>
+      Upload new PDF
+    </button>
     <button id="history-btn" class="header-btn" type="button" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -88,11 +92,39 @@
       <div id="viewer" class="viewer" hidden>
         <p id="file-name" class="file-name"></p>
         <p id="ingest-status" class="ingest-status" role="status" hidden>Indexing contract…</p>
-        <iframe id="pdf-frame" title="Contract PDF preview"></iframe>
+        <div id="pdf-toolbar" class="pdf-toolbar" role="toolbar" aria-label="PDF tools">
+          <button id="page-prev" class="icon-btn" type="button" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button id="page-next" class="icon-btn" type="button" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <form id="page-form" class="page-form" novalidate>
+            <label for="page-input">Pg No.</label>
+            <input id="page-input" type="number" min="1" value="1" inputmode="numeric">
+            <span id="page-total" class="page-total"></span>
+            <button class="btn btn--secondary" type="submit">Go</button>
+          </form>
+          <span class="toolbar-gap"></span>
+          <div class="toolbar-group">
+          <button id="zoom-out" class="icon-btn" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button id="zoom-level" class="zoom-level" type="button" title="Fit to width" aria-label="Zoom level, press to fit to width">100%</button>
+          <button id="zoom-in" class="icon-btn" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          <button id="pdf-search-toggle" class="icon-btn" type="button" aria-label="Search in the PDF" title="Search in the PDF" aria-expanded="false" aria-controls="pdf-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16l4.5 4.5M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z"/></svg></button>
+          </div>
+        </div>
+        <div id="pdf-search" class="pdf-search" role="search" hidden>
+          <input id="pdf-search-input" class="text-input" type="search" placeholder="Search in the PDF" aria-label="Search in the PDF">
+          <span id="pdf-search-count" class="pdf-search-count" role="status"></span>
+          <button id="pdf-search-prev" class="icon-btn" type="button" aria-label="Previous result"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <button id="pdf-search-next" class="icon-btn" type="button" aria-label="Next result"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button id="pdf-search-close" class="icon-btn" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <p id="pdf-note" class="pdf-note" role="status" hidden></p>
+        <div class="pdf-stage">
+          <div id="pdf-scroll" class="pdf-scroll" tabindex="0" role="region" aria-label="Contract PDF"></div>
+          <p id="pdf-toast" class="pdf-toast" role="status" hidden></p>
+        </div>
       </div>
     </section>
 
-    <section class="panel chat-panel" aria-label="Chat">
+    <section class="panel chat-panel" aria-label="Assistant">
       <div class="pane-strip">
         <span class="strip-avatar" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
@@ -107,11 +139,29 @@
         <span class="badge"><span class="state-empty">No contract</span><span class="state-ready">Contract loaded</span></span>
       </div>
 
+      <div id="tab-bar" class="tab-bar" role="tablist" aria-label="Contract views">
+        <button id="tab-chat" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-chat">Chat</button>
+        <button id="tab-terms" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-terms" tabindex="-1">Key Legal Terms</button>
+        <button id="tab-risks" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-risks" tabindex="-1">Risk Analysis</button>
+        <span id="sample-label" class="sample-label" hidden>Sample analysis</span>
+      </div>
+
+      <div class="panel-area">
+      <div id="panel-stack" class="panel-stack">
+      <div id="panel-chat" class="tab-panel" role="tabpanel" aria-labelledby="tab-chat">
       <div id="messages" class="messages" aria-live="polite">
-        <div class="message assistant welcome"><span class="welcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.7A8 8 0 1 1 21 12z"/></svg></span><span class="welcome-title"><span class="state-empty">Upload a contract to begin</span><span class="state-ready">Ask your first question</span></span><span class="welcome-text"><span class="state-empty">Add a PDF on the left. Once it's indexed, ask questions here.</span><span class="state-ready">Type below once indexing has finished.</span></span></div>
+        <div class="message assistant welcome"><span class="welcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.7A8 8 0 1 1 21 12z"/></svg></span><span class="welcome-title"><span class="state-empty">Upload a contract to begin</span><span class="state-ready">Ask your first question</span></span><span class="welcome-text"><span class="state-empty">Add a PDF on the left. Once it's indexed, ask questions here.</span><span class="state-ready">Type your question below.</span></span></div>
       </div>
 
       <div class="composer-dock">
+        <div class="agent-row">
+          <label for="agent-select">Answer with</label>
+          <select id="agent-select" class="text-input" aria-describedby="foundry-note">
+            <option value="n8n">n8n Agent</option>
+            <option value="foundry">Foundry Agent</option>
+          </select>
+        </div>
+        <p id="foundry-note" class="agent-note" hidden>Reads the text of the uploaded PDF. Without a PDF it answers without contract context.</p>
         <form id="chat-form" class="chat-form" autocomplete="off">
           <input id="chat-input" type="text" placeholder="Ask a question about the contract…"
                  aria-label="Message">
@@ -121,6 +171,60 @@
           <p class="composer-hint">Press Enter to send. AI-generated: verify against the contract.</p>
           <button id="download-btn" class="text-btn" type="button" aria-haspopup="dialog">Download Responses</button>
         </div>
+      </div>
+      </div>
+
+      <div id="panel-terms" class="tab-panel is-inactive" role="tabpanel" aria-labelledby="tab-terms" inert>
+        <div id="terms-state" class="analysis-state" aria-live="polite"></div>
+        <div id="terms-content" class="analysis-content" hidden>
+          <div class="analysis-tools">
+            <div class="tool-row">
+              <button id="export-excel-btn" class="btn btn--secondary" type="button" title="Downloads a CSV file that opens in Excel">Export As Excel</button>
+              <span class="tooltip-wrap"><button id="export-airtable-btn" class="btn btn--secondary" type="button" disabled aria-describedby="airtable-hint">Export To Airtable</button></span>
+              <span id="airtable-hint" class="visually-hidden"></span>
+              <button id="manage-terms-btn" class="btn btn--secondary" type="button" aria-haspopup="dialog">Manage Key Terms</button>
+              <button id="summary-btn" class="btn btn--secondary" type="button" aria-expanded="false" aria-controls="terms-summary">Generate Summary</button>
+            </div>
+            <input id="term-search" class="text-input" type="search" placeholder="Search key terms..." aria-label="Search key terms">
+          </div>
+          <div class="analysis-scroll">
+            <section id="export-result" class="summary-card" aria-live="polite" aria-label="Airtable export" hidden></section>
+            <section id="terms-summary" class="summary-card" aria-live="polite" hidden></section>
+            <ul id="terms-list" class="accordion"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-risks" class="tab-panel is-inactive" role="tabpanel" aria-labelledby="tab-risks" inert>
+        <div id="risks-state" class="analysis-state" aria-live="polite"></div>
+        <div id="risks-content" class="analysis-content" hidden>
+          <div class="analysis-tools">
+            <div class="tool-row">
+              <button id="view-playbook-btn" class="btn btn--secondary" type="button" aria-haspopup="dialog">View Playbook</button>
+              <span class="toolbar-gap"></span>
+              <button id="filter-risk" class="filter-chip filter-chip--risk" type="button" aria-pressed="false">Risk</button>
+              <button id="filter-favourable" class="filter-chip filter-chip--favourable" type="button" aria-pressed="false">Favourable</button>
+            </div>
+            <input id="risk-search" class="text-input" type="search" placeholder="Search by key term..." aria-label="Search findings by key term">
+          </div>
+          <div class="analysis-scroll">
+            <ul id="risks-list" class="accordion"></ul>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <section id="reasoning-drawer" class="drawer" role="dialog" aria-labelledby="drawer-title" hidden>
+        <div class="drawer-head">
+          <button id="drawer-back" class="icon-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="strip-text">
+            <h2 id="drawer-title">Original AI Reasoning</h2>
+            <p id="drawer-created"></p>
+          </div>
+          <button id="drawer-edit" class="btn btn--secondary" type="button">Edit AI Reasoning</button>
+        </div>
+        <div id="drawer-body" class="drawer-body"></div>
+      </section>
       </div>
     </section>
   </main>
@@ -227,14 +331,81 @@
     <div id="download-body" class="download-body" aria-live="polite"></div>
   </dialog>
 
+  <dialog id="wizard-dialog" class="dialog dialog--wizard" aria-labelledby="wizard-title">
+    <div class="dialog-head">
+      <h2 id="wizard-title" class="dialog-title" tabindex="-1">Review Contract</h2>
+      <span id="wizard-file" class="wizard-file"></span>
+      <button id="wizard-close" class="icon-btn" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <ol id="wizard-steps" class="wizard-steps">
+      <li>Key Legal Terms</li>
+      <li>Choose Playbook</li>
+    </ol>
+
+    <div id="wizard-body" class="wizard-body">
+      <div id="wizard-step-1" class="wizard-step">
+        <p class="banner banner--info">Choose the key legal terms you want extracted from the contract. All terms are on by default.</p>
+        <div class="select-row">
+          <label class="select-field">Contract type <select id="wizard-type-1" class="text-input"></select></label>
+        </div>
+        <div class="wizard-columns">
+          <div class="wizard-column">
+            <input id="category-search" class="text-input" type="search" placeholder="Search categories" aria-label="Search categories">
+            <ul id="category-list" class="pick-list"></ul>
+          </div>
+          <div class="wizard-column">
+            <label class="switch-row"><span>Enable all the key terms</span><input id="enable-all" type="checkbox" role="switch"></label>
+            <h3 id="category-title" class="wizard-subtitle"></h3>
+            <div id="category-terms" class="check-list" role="group" aria-labelledby="category-title"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="wizard-step-2" class="wizard-step" hidden>
+        <p class="banner banner--info">A playbook holds your company's standard terms. The AI reviews the contract against them.</p>
+        <div class="select-row">
+          <label class="select-field">Contract type <select id="wizard-type-2" class="text-input"></select></label>
+          <label class="select-field">Playbook <select id="wizard-playbook" class="text-input"></select></label>
+        </div>
+        <div class="wizard-columns">
+          <div class="wizard-column">
+            <input id="clause-search" class="text-input" type="search" placeholder="Search clauses" aria-label="Search clauses">
+            <ul id="clause-list" class="pick-list"></ul>
+          </div>
+          <div class="wizard-column" aria-live="polite">
+            <p class="detail-label">Standard wording</p>
+            <h3 id="clause-title" class="wizard-subtitle"></h3>
+            <p id="clause-text" class="clause-text"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-foot">
+      <p id="wizard-hint" class="field-error" role="status" hidden>Choose at least one key term.</p>
+      <button id="wizard-back" class="btn btn--secondary" type="button">Cancel</button>
+      <button id="wizard-next" class="btn btn--primary" type="button">Continue</button>
+    </div>
+  </dialog>
+
   <script src="config.js"></script>
+  <script src="foundry-config.js?v=1"></script>
+  <!-- pdf.js, classic build, pinned version with integrity hash. The worker is loaded in pdf-viewer.js. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+          integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"
+          crossorigin="anonymous"></script>
   <!-- Official Supabase client, pinned version with integrity hash -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
           integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
           crossorigin="anonymous"></script>
   <script src="supabase-client.js"></script>
-  <script src="chat-store.js"></script>
-  <script src="app.js"></script>
+  <script src="chat-store.js?v=2"></script>
+  <script src="foundry.js?v=2"></script>
+  <script src="text-match.js?v=1"></script>
+  <script src="pdf-viewer.js?v=2"></script>
+  <script src="analysis-data.js?v=1"></script>
+  <script src="analysis.js?v=2"></script>
+  <script src="app.js?v=4"></script>
   <script src="history.js"></script>
   <script src="download.js"></script>
   <script src="feedback.js"></script>
