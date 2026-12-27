@@ -63,7 +63,9 @@ test('reports the HTTP status, network failures and failed runs', async () => {
   const failure = (fetch) => load({ fetch }).ask('Q', null).then(() => null, (err) => err);
   const denied = await failure(reply({ error: { message: 'secret details' } }, 401));
   assert.equal(denied.message, "Couldn't reach the Foundry agent. Foundry returned HTTP 401.");
-  assert.equal((await failure(async () => { throw new TypeError('Failed to fetch'); })).status, 0);
+  const blocked = await failure(async () => { throw new TypeError('Failed to fetch'); });
+  assert.equal(blocked.status, 0);
+  assert.match(blocked.message, /ad or tracker blocker/);
   assert.match((await failure(reply({ status: 'failed', output: [] }))).message, /no answer/);
 });
 

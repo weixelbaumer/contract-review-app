@@ -114,7 +114,7 @@
       console.error('Foundry request failed:', err);
       throw foundryError(UNREACHABLE + (err.name === 'TimeoutError'
         ? 'It did not answer within ' + TIMEOUT_MS / 60000 + ' minutes.'
-        : 'There was no answer. Please check your connection.'), 0);
+        : 'The browser got no answer. Check your connection, and turn off any ad or tracker blocker (such as Privacy Badger) for this page.'), 0);
     }
     if (!res.ok) {
       console.error('Foundry returned HTTP ' + res.status + ':', await res.text().catch(() => ''));
